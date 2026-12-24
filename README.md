@@ -372,6 +372,34 @@ Coverage thresholds are enforced in CI (`vitest run --coverage`, see `vitest.con
 | [docs/SECURITY.md](docs/SECURITY.md)         | Untrusted-input validation, path handling, supply chain                      |
 | [docs/RESEARCH.md](docs/RESEARCH.md)         | IR metrics (NDCG/MRR/MAP), Efron's percentile bootstrap, paired designs      |
 
+## LangChain.js adapter (optional)
+
+Evaluate a LangChain retriever on the same golden datasets, seeded
+statistics and CI gates, via a subpath export:
+
+```bash
+npm install retrieval-eval @langchain/core   # peer dependency, optional
+```
+
+```ts
+import { parseDataset, QualityGate } from 'retrieval-eval'
+import { evaluateRetriever } from 'retrieval-eval/langchain'
+
+const dataset = parseDataset(await loadFile('golden.jsonl'))
+const evaluation = await evaluateRetriever(retriever, dataset, { k: 10 })
+expect(new QualityGate({ 'recall@10': { min: 0.5 } }).check(evaluation).passed).toBe(true)
+```
+
+Each golden case's query goes to `retriever.invoke()`; returned documents are
+reduced to their ids (`metadata.id`, falling back to the document `id`) in
+rank order and scored against the case's judgments through the standard
+`evaluate` pipeline. Documents without a resolvable id score as misses —
+retrievers should carry their corpus ids in `metadata.id` (this portfolio's
+`hybrid-retrieval-engine/langchain` adapter does). The adapter is
+**optional**: `@langchain/core` is an optional peer dependency. Tested
+(6 cases) against the real interfaces with a deterministic scripted
+retriever.
+
 ## Roadmap
 
 - Per-significance aggregation (trec_eval-style `set` topics) and macro vs micro averaging toggles.

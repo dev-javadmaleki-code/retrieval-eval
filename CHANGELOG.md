@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Optional LangChain.js adapter (`retrieval-eval/langchain` subpath export):
+  `evaluateRetriever` runs any BaseRetriever over a judged golden dataset —
+  queries to `retriever.invoke()`, documents reduced to ids
+  (metadata.id, falling back to document id) in rank order — and feeds the
+  standard evaluate pipeline (metrics, bootstrap CIs, QualityGate
+  semantics). `@langchain/core` is an optional peer dependency; 6 adapter
+  tests against real interfaces with a deterministic scripted retriever.
+
+### Added
+
 - `docs/` engineering documentation set: ARCHITECTURE (Mermaid pipeline
   diagrams, comparison semantics), DECISIONS (10-entry log incl. the
   gate-direction postmortem), TESTING, BENCHMARKS (measured), SECURITY,
