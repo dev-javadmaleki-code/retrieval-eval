@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `docs/` engineering documentation set: ARCHITECTURE (Mermaid pipeline
+  diagrams, comparison semantics), DECISIONS (10-entry log incl. the
+  gate-direction postmortem), TESTING, BENCHMARKS (measured), SECURITY,
+  RESEARCH (NDCG/MRR/MAP origins, Efron percentile bootstrap, paired
+  designs).
+- `tests/property/metrics.test.ts` — 8 fast-check properties (metric
+  bounds and monotonicity, perfect-ranking identities, tail-permutation
+  invariance, JSONL round-trips, seeded bootstrap determinism and
+  ordering), 100 runs each.
+- `benchmarks/run.mjs` — tinybench suite: parse/evaluate/paired-bootstrap
+  costs with the honest note that evaluate's price is its 18 default
+  bootstrap CIs, not the metric math; `npm run bench`.
+- README: Mermaid architecture diagram and documentation index.
+
 ### Fixed
 
 - Comparison gate direction was inverted: with `meanDiff = mean(A) − mean(B)` a

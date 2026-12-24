@@ -288,6 +288,19 @@ Public surface (all from the package root; see the generated `dist/index.d.ts` f
 
 ## Architecture
 
+```mermaid
+flowchart TB
+    DS["dataset.jsonl<br/>queryId · query · relevant [{docId, grade}]"] --> PARSE["parseDataset<br/>(strict, line-numbered EvalError)"]
+    RUN["run(s).jsonl<br/>queryId · ranked [docId]"] --> PRUN["parseRun<br/>(strict, queryId-unique)"]
+    PARSE --> EVAL["runner.ts evaluate()"]
+    PRUN --> EVAL
+    STATS["stats.ts<br/>mulberry32 · bootstrapCI · pairedBootstrap"] -->|"seeded resampling"| EVAL
+    EVAL --> GATE["QualityGate<br/>thresholds → exit code"]
+    EVAL --> REPORT["markdown / JSON report"]
+```
+
+The same pipeline as an ASCII sketch:
+
 ```text
                 JSONL files                       pure TypeScript, zero deps
  ┌──────────────────────────────┐
@@ -347,6 +360,17 @@ Module layout: `src/dataset.ts` (parse/validate/serialize), `src/metrics.ts` (pu
 - **`tests/integration/report.test.ts`** (10) — markdown table shape, column order, CI cell format, best-per-metric bolding, ties, `n/a` cells, degenerate evaluations.
 
 Coverage thresholds are enforced in CI (`vitest run --coverage`, see `vitest.config.ts`): 85% statements / 80% branches / 85% functions / 85% lines — current: 95.4 / 89.7 / 96.2 / 95.5 (291 cases).
+
+## Documentation
+
+| Document                                     | Contents                                                                     |
+| -------------------------------------------- | ---------------------------------------------------------------------------- |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Two-layer overview with Mermaid diagrams, comparison semantics, module rules |
+| [docs/DECISIONS.md](docs/DECISIONS.md)       | 10-entry decision log incl. the comparison-gate direction postmortem         |
+| [docs/TESTING.md](docs/TESTING.md)           | Test policy, 291-case inventory, 8 fast-check properties, coverage gates     |
+| [docs/BENCHMARKS.md](docs/BENCHMARKS.md)     | Measured parse/evaluate/bootstrap costs (`npm run bench`)                    |
+| [docs/SECURITY.md](docs/SECURITY.md)         | Untrusted-input validation, path handling, supply chain                      |
+| [docs/RESEARCH.md](docs/RESEARCH.md)         | IR metrics (NDCG/MRR/MAP), Efron's percentile bootstrap, paired designs      |
 
 ## Roadmap
 
