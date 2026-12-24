@@ -34,7 +34,9 @@ export function parseEvaluationReport(text: string): EvaluationReport {
   }
   const report = parsed as Record<string, unknown>
   if (report.schemaVersion !== 1) {
-    throw new Error(`unsupported baseline report schemaVersion (got ${String(report.schemaVersion)})`)
+    throw new Error(
+      `unsupported baseline report schemaVersion (got ${String(report.schemaVersion)})`
+    )
   }
   if (
     typeof report.aggregate !== 'object' ||

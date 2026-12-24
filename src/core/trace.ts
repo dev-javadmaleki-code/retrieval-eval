@@ -18,13 +18,7 @@
  * empty array: a retriever that returns nothing is a valid (if poor) result.
  */
 import { ValidationError, type ValidationIssue } from './errors.js'
-import {
-  countJsonlLines,
-  isPlainObject,
-  iterateJsonlLines,
-  issue,
-  readJsonlFile,
-} from './jsonl.js'
+import { countJsonlLines, isPlainObject, iterateJsonlLines, issue, readJsonlFile } from './jsonl.js'
 import { scanJsonLine, type ScanResult } from './locate.js'
 import type { RetrieverTrace, SourceInfo, TraceRecord } from './types.js'
 
@@ -60,7 +54,9 @@ export function parseRetrieverTrace(
   for (const { line, text: lineText } of iterateJsonlLines(text)) {
     const scan: ScanResult = scanJsonLine(lineText)
     if (!scan.ok) {
-      issues.push(issue('SYNTAX', `invalid JSON: ${scan.issue.message}`, line, scan.issue.column, ''))
+      issues.push(
+        issue('SYNTAX', `invalid JSON: ${scan.issue.message}`, line, scan.issue.column, '')
+      )
       continue
     }
     const record = validateTraceRecord(scan.value, line, scan.locations, issues)
@@ -139,7 +135,9 @@ function validateTraceRecord(
   const scores = validateScores(value, retrievedIds, line, locations, issues)
   for (const field of ['retriever', 'execution', 'metadata'] as const) {
     if (value[field] !== undefined && !isPlainObject(value[field])) {
-      issues.push(issue('TYPE', `field '${field}' must be an object`, line, locations.get(field), field))
+      issues.push(
+        issue('TYPE', `field '${field}' must be an object`, line, locations.get(field), field)
+      )
     }
   }
 
@@ -147,10 +145,11 @@ function validateTraceRecord(
   if (queryId === null || retrievedIds === null) return null
 
   const record: TraceRecord =
-    scores === null
-      ? { queryId, retrievedIds, line }
-      : { queryId, retrievedIds, scores, line }
-  const enriched: TraceRecord = value.retriever !== undefined ? { ...record, retriever: value.retriever as Record<string, unknown> } : record
+    scores === null ? { queryId, retrievedIds, line } : { queryId, retrievedIds, scores, line }
+  const enriched: TraceRecord =
+    value.retriever !== undefined
+      ? { ...record, retriever: value.retriever as Record<string, unknown> }
+      : record
   const withExecution: TraceRecord =
     value.execution !== undefined
       ? { ...enriched, execution: value.execution as Record<string, unknown> }
@@ -175,12 +174,20 @@ function requireNonEmptyString(
     return null
   }
   if (typeof raw !== 'string') {
-    issues.push(issue('TYPE', `field '${field}' must be a string`, line, locations.get(field), field))
+    issues.push(
+      issue('TYPE', `field '${field}' must be a string`, line, locations.get(field), field)
+    )
     return null
   }
   if (raw.trim().length === 0) {
     issues.push(
-      issue('EMPTY_FIELD', `field '${field}' must not be empty or whitespace`, line, locations.get(field), field)
+      issue(
+        'EMPTY_FIELD',
+        `field '${field}' must not be empty or whitespace`,
+        line,
+        locations.get(field),
+        field
+      )
     )
     return null
   }
@@ -196,13 +203,25 @@ function requireRetrievedIds(
   const raw = value.retrievedIds
   if (raw === undefined) {
     issues.push(
-      issue('MISSING_FIELD', "missing required field 'retrievedIds'", line, locations.get(''), 'retrievedIds')
+      issue(
+        'MISSING_FIELD',
+        "missing required field 'retrievedIds'",
+        line,
+        locations.get(''),
+        'retrievedIds'
+      )
     )
     return null
   }
   if (!Array.isArray(raw)) {
     issues.push(
-      issue('TYPE', "field 'retrievedIds' must be an array of document IDs", line, locations.get('retrievedIds'), 'retrievedIds')
+      issue(
+        'TYPE',
+        "field 'retrievedIds' must be an array of document IDs",
+        line,
+        locations.get('retrievedIds'),
+        'retrievedIds'
+      )
     )
     return null
   }
@@ -219,7 +238,9 @@ function requireRetrievedIds(
       continue
     }
     if (element.trim().length === 0) {
-      issues.push(issue('EMPTY_FIELD', `${path} must not be empty or whitespace`, line, column, path))
+      issues.push(
+        issue('EMPTY_FIELD', `${path} must not be empty or whitespace`, line, column, path)
+      )
       valid = false
       continue
     }
@@ -254,7 +275,13 @@ function validateScores(
   if (raw === undefined) return null
   if (!Array.isArray(raw)) {
     issues.push(
-      issue('TYPE', "field 'scores' must be an array of numbers", line, locations.get('scores'), 'scores')
+      issue(
+        'TYPE',
+        "field 'scores' must be an array of numbers",
+        line,
+        locations.get('scores'),
+        'scores'
+      )
     )
     return null
   }

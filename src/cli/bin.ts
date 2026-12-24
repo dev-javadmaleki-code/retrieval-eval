@@ -23,7 +23,9 @@ runCli(process.argv.slice(2), io).then(
     process.exit(code)
   },
   (error) => {
-    io.stderr(`execution failure: unexpected error: ${error instanceof Error ? error.message : String(error)}`)
+    io.stderr(
+      `execution failure: unexpected error: ${error instanceof Error ? error.message : String(error)}`
+    )
     process.exit(3)
   }
 )

@@ -31,7 +31,11 @@ const report: EvaluationReport = buildEvaluationReport(result)
 describe('parseThreshold', () => {
   it('parses specs with optional whitespace and normalizes metric keys', () => {
     expect(parseThreshold('ndcg@3>=0.4')).toEqual({ metric: 'ndcg@3', operator: '>=', value: 0.4 })
-    expect(parseThreshold('ndcg@3 >= 0.4')).toEqual({ metric: 'ndcg@3', operator: '>=', value: 0.4 })
+    expect(parseThreshold('ndcg@3 >= 0.4')).toEqual({
+      metric: 'ndcg@3',
+      operator: '>=',
+      value: 0.4,
+    })
     expect(parseThreshold('recall@3 <= 0.9')).toEqual({
       metric: 'recall@3',
       operator: '<=',
@@ -54,7 +58,8 @@ describe('evaluateThresholds', () => {
       parseThreshold('ndcg@3>=0.4'),
       parseThreshold('ndcg@3<=0.4'),
       parseThreshold('mrr>=0.9'),
-      parseThreshold('missing-metric>=0.1'),
+      // valid metric that this run did not compute → unverifiable (actual null)
+      parseThreshold('recall@3>=0.1'),
     ]
     const results = evaluateThresholds(thresholds, {
       'ndcg@3': 0.4068783634,
@@ -89,12 +94,13 @@ describe('compareAgainstBaseline', () => {
   })
 
   it('counts baseline metrics missing from the current run as unverifiable', () => {
+    // a current run that only computed mrr (narrow the aggregate itself)
     const restricted = {
       ...result,
-      config: { ...result.config, metrics: [{ name: 'mrr' }] as const },
+      aggregate: result.aggregate.filter((metric) => metric.key === 'mrr'),
     }
     const outcome = compareAgainstBaseline(report, restricted, 0, null)
-    expect(outcome.missingMetrics.sort()).toEqual(['ndcg@3', 'recall@3'])
+    expect([...outcome.missingMetrics].sort()).toEqual(['ndcg@3', 'recall@3'])
     expect(outcome.results.map((entry) => entry.metric)).toEqual(['mrr'])
   })
 
@@ -106,10 +112,9 @@ describe('compareAgainstBaseline', () => {
 
 describe('buildGateOutcome', () => {
   it('assembles failures from thresholds and baseline into a verdict', () => {
-    const thresholdResults = evaluateThresholds(
-      [parseThreshold('mrr>=0.9')],
-      { mrr: 0.5833333333333334 }
-    )
+    const thresholdResults = evaluateThresholds([parseThreshold('mrr>=0.9')], {
+      mrr: 0.5833333333333334,
+    })
     const gate = buildGateOutcome(thresholdResults, null)
     expect(gate.mode).toBe('thresholds')
     expect(gate.passed).toBe(false)

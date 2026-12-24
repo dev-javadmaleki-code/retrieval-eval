@@ -39,7 +39,9 @@ export function evaluationReportToCsv(report: EvaluationReport): string {
   }
   for (const query of report.perQuery) {
     for (const [metric, value] of Object.entries(query.metrics)) {
-      rows.push(['query', csvField(query.queryId), metric, formatNumber(value), '', '', ''].join(','))
+      rows.push(
+        ['query', csvField(query.queryId), metric, formatNumber(value), '', '', ''].join(',')
+      )
     }
   }
   return `${rows.join('\n')}\n`

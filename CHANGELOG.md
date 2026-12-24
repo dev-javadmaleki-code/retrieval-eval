@@ -5,6 +5,28 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- Comparison gate direction was inverted: with `meanDiff = mean(A) − mean(B)` a
+  positive, significant difference means run B is _worse_, but the gate
+  classified it as an improvement (and vice versa) — a regression could pass
+  CI green. `buildComparisonReport` now classifies positive significant
+  differences as regressions, and the `ComparisonGateOutcome` doc comments
+  state the corrected semantics.
+- Removed dead `commonQueryIds` computation in `compareEvaluations`.
+
+### Added
+
+- 23 vitest cases for the previously untested core surfaces: golden-dataset
+  parsing and file loading (validation issues with line/column/field paths,
+  duplicate detection, file identity) and the `evaluate`/`compare` CLI
+  end-to-end (help/version dispatch, deterministic byte-identical reports,
+  format selection, threshold and baseline gates with exit codes 0/1/2,
+  lenient missing/unknown trace policies, ENOENT mapping, paired comparison
+  regressions) — 291 cases total, whole-tree coverage 95.4/89.7/96.2/95.5.
+
 ## [0.1.0] — 2026-12-23
 
 Initial release.

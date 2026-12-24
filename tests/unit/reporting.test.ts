@@ -1,31 +1,19 @@
 import { describe, expect, it } from 'vitest'
 import { evaluate } from '../../src/evaluate.js'
-import {
-  evaluationReportToCsv,
-  comparisonReportToCsv,
-} from '../../src/reporting/csv.js'
+import type { AggregateMetric } from '../../src/core/types.js'
+import { evaluationReportToCsv, comparisonReportToCsv } from '../../src/reporting/csv.js'
 import { diffReports } from '../../src/reporting/diff.js'
-import {
-  parseEvaluationReport,
-  serializeEvaluationReport,
-} from '../../src/reporting/json.js'
+import { parseEvaluationReport, serializeEvaluationReport } from '../../src/reporting/json.js'
 import {
   evaluationReportToMarkdown,
   comparisonReportToMarkdown,
 } from '../../src/reporting/markdown.js'
-import {
-  buildComparisonReport,
-  buildEvaluationReport,
-} from '../../src/reporting/report.js'
+import { buildComparisonReport, buildEvaluationReport } from '../../src/reporting/report.js'
 import { VERSION } from '../../src/version.js'
 import { HAND_CALCULATED_GOLDEN, HAND_CALCULATED_TRACE } from '../fixtures/hand-calculated.js'
 
 const config = {
-  metrics: [
-    { name: 'recall', k: 3 },
-    { name: 'mrr' },
-    { name: 'ndcg', k: 3 },
-  ] as const,
+  metrics: [{ name: 'recall', k: 3 }, { name: 'mrr' }, { name: 'ndcg', k: 3 }] as const,
   seed: 42,
   resamples: 500,
   confidenceLevel: 0.95,
@@ -111,10 +99,12 @@ describe('JSON serialization', () => {
     expect(() => parseEvaluationReport('{"schemaVersion": 2, "aggregate": {}}')).toThrow(
       'unsupported baseline report schemaVersion'
     )
-    expect(() => parseEvaluationReport('{"schemaVersion": 1}')).toThrow('missing its aggregate block')
+    expect(() => parseEvaluationReport('{"schemaVersion": 1}')).toThrow(
+      'missing its aggregate block'
+    )
     expect(() =>
       parseEvaluationReport('{"schemaVersion": 1, "aggregate": {"mrr": {"summary": {}}}}')
-    ).toThrow("no numeric summary.mean")
+    ).toThrow('no numeric summary.mean')
   })
 })
 
@@ -131,8 +121,13 @@ describe('CSV serialization', () => {
   })
 
   it('escapes fields containing commas and quotes (RFC 4180)', () => {
-    const report = buildReport()
-    report.perQuery.push({ queryId: 'q,"tricky",x', metrics: { 'recall@3': 1 } })
+    const report = {
+      ...buildReport(),
+      perQuery: [
+        ...buildReport().perQuery,
+        { queryId: 'q,"tricky",x', metrics: { 'recall@3': 1 } },
+      ],
+    }
     const csv = evaluationReportToCsv(report)
     expect(csv).toContain('"q,""tricky"",x"')
   })
@@ -179,26 +174,30 @@ describe('Markdown serialization', () => {
   })
 
   it('escapes pipes in query IDs so tables stay well-formed', () => {
-    const report = buildReport()
-    report.perQuery.push({ queryId: 'q|broken', metrics: { 'recall@3': 1 } })
+    const report = {
+      ...buildReport(),
+      perQuery: [...buildReport().perQuery, { queryId: 'q|broken', metrics: { 'recall@3': 1 } }],
+    }
     const markdown = evaluationReportToMarkdown(report)
     expect(markdown).toContain('q\\|broken')
   })
 
   it('renders a failing gate with its failures', () => {
-    const report = buildReport()
-    report.gate = {
-      mode: 'thresholds',
-      passed: false,
-      thresholds: [
-        {
-          threshold: { metric: 'mrr', operator: '>=', value: 0.9 },
-          actual: 0.5833333333333334,
-          passed: false,
-        },
-      ],
-      baseline: null,
-      failures: ['threshold mrr>=0.9 failed (actual 0.5833)'],
+    const report = {
+      ...buildReport(),
+      gate: {
+        mode: 'thresholds' as const,
+        passed: false,
+        thresholds: [
+          {
+            threshold: { metric: 'mrr', operator: '>=' as const, value: 0.9 },
+            actual: 0.5833333333333334,
+            passed: false,
+          },
+        ],
+        baseline: null,
+        failures: ['threshold mrr>=0.9 failed (actual 0.5833)'],
+      },
     }
     const markdown = evaluationReportToMarkdown(report)
     expect(markdown).toContain('## Quality gate: FAIL')
@@ -225,7 +224,13 @@ describe('Markdown serialization', () => {
           },
         ],
         warnings: [],
-        options: { seed: 1, resamples: 500, confidenceLevel: 0.95, alpha: 0.05, minSampleCount: 30 },
+        options: {
+          seed: 1,
+          resamples: 500,
+          confidenceLevel: 0.95,
+          alpha: 0.05,
+          minSampleCount: 30,
+        },
       })
     )
     expect(markdown).toContain('# Retrieval comparison report')
@@ -240,13 +245,14 @@ describe('diffReports', () => {
     const base = buildReport()
     const current = buildReport()
     // ndcg@3 regresses, map@5 is new, recall@3 identical.
-    current.aggregate['ndcg@3'] = {
-      ...current.aggregate['ndcg@3']!,
-      summary: { ...current.aggregate['ndcg@3']!.summary, mean: 0.1 },
+    const regressedNdcg = current.aggregate['ndcg@3']!
+    const aggregate: Record<string, AggregateMetric> = {
+      ...current.aggregate,
+      'ndcg@3': { ...regressedNdcg, summary: { ...regressedNdcg.summary, mean: 0.1 } },
+      'map@5': current.aggregate['mrr']!,
     }
-    current.aggregate['map@5'] = current.aggregate['mrr']!
-    delete current.aggregate['mrr']
-    const diff = diffReports(base, current)
+    delete aggregate['mrr']
+    const diff = diffReports(base, { ...current, aggregate })
     const ndcg = diff.metrics.find((metric) => metric.metric === 'ndcg@3')
     expect(ndcg?.delta).toBeCloseTo(0.1 - 0.4068783634, 9)
     expect(diff.added).toEqual(['map@5'])
@@ -261,11 +267,15 @@ describe('diffReports', () => {
     const base = buildReport()
     expect(diffReports(base, buildReport()).identical).toBe(true)
     const zeroed = buildReport()
-    zeroed.aggregate['mrr'] = {
-      ...zeroed.aggregate['mrr']!,
-      summary: { ...zeroed.aggregate['mrr']!.summary, mean: 0 },
+    const mrrMetric = zeroed.aggregate['mrr']!
+    const zeroedReport = {
+      ...zeroed,
+      aggregate: {
+        ...zeroed.aggregate,
+        mrr: { ...mrrMetric, summary: { ...mrrMetric.summary, mean: 0 } },
+      },
     }
-    const diff = diffReports(zeroed, buildReport())
+    const diff = diffReports(zeroedReport, buildReport())
     const mrr = diff.metrics.find((metric) => metric.metric === 'mrr')
     expect(mrr?.relativeDelta).toBeNull() // baseline mean is 0
   })

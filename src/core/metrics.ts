@@ -33,12 +33,7 @@
  * (validated in dataset.ts); an unretrieved or non-relevant document has gain 0.
  */
 import { ExecutionError } from './errors.js'
-import type {
-  GoldenRecord,
-  MetricDefinition,
-  MetricName,
-  MetricSpec,
-} from './types.js'
+import type { GoldenRecord, MetricDefinition, MetricName, MetricSpec } from './types.js'
 import { metricKey } from './types.js'
 
 /** Metric names recognized by {@link parseMetricSpec}. */
@@ -184,10 +179,7 @@ export function contextPrecisionAtK(
   return hits === 0 ? 0 : weighted / hits
 }
 
-export function contextRecall(
-  judgment: QueryJudgment,
-  retrievedIds: readonly string[]
-): number {
+export function contextRecall(judgment: QueryJudgment, retrievedIds: readonly string[]): number {
   let hits = 0
   for (const id of retrievedIds) {
     if (judgment.relevant.has(id)) hits++
@@ -306,9 +298,7 @@ export function metricDefinitionFor(spec: MetricSpec): MetricDefinition {
 }
 
 /** Definitions for a list of specs, keyed by metric key, in spec order. */
-export function metricDefinitions(
-  specs: readonly MetricSpec[]
-): Record<string, MetricDefinition> {
+export function metricDefinitions(specs: readonly MetricSpec[]): Record<string, MetricDefinition> {
   const definitions: Record<string, MetricDefinition> = {}
   for (const spec of specs) {
     definitions[metricKey(spec)] = metricDefinitionFor(spec)

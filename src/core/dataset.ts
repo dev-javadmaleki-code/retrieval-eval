@@ -16,13 +16,7 @@
  */
 import { ValidationError, type ValidationIssue } from './errors.js'
 import { MAX_GRADE } from './metrics.js'
-import {
-  countJsonlLines,
-  isPlainObject,
-  iterateJsonlLines,
-  issue,
-  readJsonlFile,
-} from './jsonl.js'
+import { countJsonlLines, isPlainObject, iterateJsonlLines, issue, readJsonlFile } from './jsonl.js'
 import { scanJsonLine, type ScanResult } from './locate.js'
 import type { GoldenDataset, GoldenRecord, SourceInfo } from './types.js'
 
@@ -37,7 +31,11 @@ export interface LoadDatasetOptions {
  * Parse and validate a golden dataset from JSONL text.
  * `label` is used in error messages (usually the file path).
  */
-export function parseGoldenDataset(text: string, label = 'dataset', options?: LoadDatasetOptions): GoldenDataset {
+export function parseGoldenDataset(
+  text: string,
+  label = 'dataset',
+  options?: LoadDatasetOptions
+): GoldenDataset {
   const issues: ValidationIssue[] = []
   const records: GoldenRecord[] = []
   const seenQueryIds = new Map<string, number>()
@@ -50,7 +48,9 @@ export function parseGoldenDataset(text: string, label = 'dataset', options?: Lo
   for (const { line, text: lineText } of iterateJsonlLines(text)) {
     const scan: ScanResult = scanJsonLine(lineText)
     if (!scan.ok) {
-      issues.push(issue('SYNTAX', `invalid JSON: ${scan.issue.message}`, line, scan.issue.column, ''))
+      issues.push(
+        issue('SYNTAX', `invalid JSON: ${scan.issue.message}`, line, scan.issue.column, '')
+      )
       continue
     }
     const record = validateGoldenRecord(scan.value, line, scan.locations, issues)
@@ -86,7 +86,10 @@ export function parseGoldenDataset(text: string, label = 'dataset', options?: Lo
  * Computes the SHA-256 of the raw bytes so reports can pin dataset identity.
  * File-system errors propagate (ENOENT, EACCES, …); the CLI maps them.
  */
-export async function loadGoldenDataset(path: string, options?: LoadDatasetOptions): Promise<GoldenDataset> {
+export async function loadGoldenDataset(
+  path: string,
+  options?: LoadDatasetOptions
+): Promise<GoldenDataset> {
   const file = await readJsonlFile(path)
   if (file.utf8Error !== undefined) {
     throw new ValidationError(path, [
@@ -143,7 +146,10 @@ function validateGoldenRecord(
   if (issues.length !== before) return null
   if (queryId === null || query === null || relevantIds === null) return null
 
-  const record: GoldenRecord = grades === null ? { queryId, query, relevantIds, line } : { queryId, query, relevantIds, grades, line }
+  const record: GoldenRecord =
+    grades === null
+      ? { queryId, query, relevantIds, line }
+      : { queryId, query, relevantIds, grades, line }
   const metadata = value.metadata
   if (metadata !== undefined) return { ...record, metadata: metadata as Record<string, unknown> }
   return record
@@ -164,12 +170,20 @@ function requireNonEmptyString(
     return null
   }
   if (typeof raw !== 'string') {
-    issues.push(issue('TYPE', `field '${field}' must be a string`, line, locations.get(field), field))
+    issues.push(
+      issue('TYPE', `field '${field}' must be a string`, line, locations.get(field), field)
+    )
     return null
   }
   if (raw.trim().length === 0) {
     issues.push(
-      issue('EMPTY_FIELD', `field '${field}' must not be empty or whitespace`, line, locations.get(field), field)
+      issue(
+        'EMPTY_FIELD',
+        `field '${field}' must not be empty or whitespace`,
+        line,
+        locations.get(field),
+        field
+      )
     )
     return null
   }
@@ -185,19 +199,37 @@ function requireRelevantIds(
   const raw = value.relevantIds
   if (raw === undefined) {
     issues.push(
-      issue('MISSING_FIELD', "missing required field 'relevantIds'", line, locations.get(''), 'relevantIds')
+      issue(
+        'MISSING_FIELD',
+        "missing required field 'relevantIds'",
+        line,
+        locations.get(''),
+        'relevantIds'
+      )
     )
     return null
   }
   if (!Array.isArray(raw)) {
     issues.push(
-      issue('TYPE', "field 'relevantIds' must be an array of document IDs", line, locations.get('relevantIds'), 'relevantIds')
+      issue(
+        'TYPE',
+        "field 'relevantIds' must be an array of document IDs",
+        line,
+        locations.get('relevantIds'),
+        'relevantIds'
+      )
     )
     return null
   }
   if (raw.length === 0) {
     issues.push(
-      issue('EMPTY', "field 'relevantIds' must contain at least one document ID", line, locations.get('relevantIds'), 'relevantIds')
+      issue(
+        'EMPTY',
+        "field 'relevantIds' must contain at least one document ID",
+        line,
+        locations.get('relevantIds'),
+        'relevantIds'
+      )
     )
     return null
   }
@@ -214,14 +246,22 @@ function requireRelevantIds(
       continue
     }
     if (element.trim().length === 0) {
-      issues.push(issue('EMPTY_FIELD', `${path} must not be empty or whitespace`, line, column, path))
+      issues.push(
+        issue('EMPTY_FIELD', `${path} must not be empty or whitespace`, line, column, path)
+      )
       valid = false
       continue
     }
     const firstIndex = seen.get(element)
     if (firstIndex !== undefined) {
       issues.push(
-        issue('DUPLICATE', `${path} duplicates '${element}' (first seen at relevantIds[${firstIndex}])`, line, column, path)
+        issue(
+          'DUPLICATE',
+          `${path} duplicates '${element}' (first seen at relevantIds[${firstIndex}])`,
+          line,
+          column,
+          path
+        )
       )
       valid = false
       continue
@@ -249,7 +289,13 @@ function validateGrades(
   if (raw === undefined) return null
   if (!isPlainObject(raw)) {
     issues.push(
-      issue('TYPE', "field 'grades' must be an object mapping document IDs to grades", line, locations.get('grades'), 'grades')
+      issue(
+        'TYPE',
+        "field 'grades' must be an object mapping document IDs to grades",
+        line,
+        locations.get('grades'),
+        'grades'
+      )
     )
     return null
   }
@@ -261,7 +307,13 @@ function validateGrades(
     const column = locations.get(path)
     if (!relevant.has(docId)) {
       issues.push(
-        issue('GRADES_NOT_RELEVANT', `grade for '${docId}' is invalid: document is not in relevantIds`, line, column, path)
+        issue(
+          'GRADES_NOT_RELEVANT',
+          `grade for '${docId}' is invalid: document is not in relevantIds`,
+          line,
+          column,
+          path
+        )
       )
       valid = false
       continue
@@ -298,7 +350,13 @@ function validateMetadataField(
   if (value.metadata === undefined) return
   if (!isPlainObject(value.metadata)) {
     issues.push(
-      issue('TYPE', "field 'metadata' must be an object", line, locations.get('metadata'), 'metadata')
+      issue(
+        'TYPE',
+        "field 'metadata' must be an object",
+        line,
+        locations.get('metadata'),
+        'metadata'
+      )
     )
   }
 }

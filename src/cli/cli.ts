@@ -20,9 +20,18 @@ import { ExecutionError, ValidationError, errorMessage } from '../core/errors.js
 import { parseMetricSpec } from '../core/metrics.js'
 import { metricKey, type EvaluationConfig, type MetricSpec } from '../core/types.js'
 import { loadRetrieverTrace } from '../core/trace.js'
-import { aggregateMeans, compareEvaluations, evaluate, validateEvaluationConfig } from '../evaluate.js'
+import {
+  aggregateMeans,
+  compareEvaluations,
+  evaluate,
+  validateEvaluationConfig,
+} from '../evaluate.js'
 import { comparisonReportToCsv, evaluationReportToCsv } from '../reporting/csv.js'
-import { parseEvaluationReport, serializeComparisonReport, serializeEvaluationReport } from '../reporting/json.js'
+import {
+  parseEvaluationReport,
+  serializeComparisonReport,
+  serializeEvaluationReport,
+} from '../reporting/json.js'
 import { comparisonReportToMarkdown, evaluationReportToMarkdown } from '../reporting/markdown.js'
 import { buildComparisonReport, buildEvaluationReport } from '../reporting/report.js'
 import {
@@ -101,9 +110,7 @@ function parseIntegerOption(
 function parseFloatOption(name: string, raw: string, min: number, max: number): number {
   const value = Number(raw)
   if (!Number.isFinite(value) || value < min || value > max) {
-    throw new ExecutionError(
-      `option --${name} must be a number in [${min}, ${max}] (got '${raw}')`
-    )
+    throw new ExecutionError(`option --${name} must be a number in [${min}, ${max}] (got '${raw}')`)
   }
   return value
 }
@@ -138,7 +145,8 @@ async function loadInput<T>(kind: string, path: string, load: () => Promise<T>):
     if (error instanceof ValidationError) throw error
     const code = (error as NodeJS.ErrnoException | null)?.code
     if (code === 'ENOENT') throw new ExecutionError(`${kind} file not found: ${path}`)
-    if (code === 'EISDIR') throw new ExecutionError(`${kind} path is a directory, not a file: ${path}`)
+    if (code === 'EISDIR')
+      throw new ExecutionError(`${kind} path is a directory, not a file: ${path}`)
     if (code === 'ENOTDIR') throw new ExecutionError(`${kind} path is not a file: ${path}`)
     if (code === 'EACCES') throw new ExecutionError(`${kind} file is not readable: ${path}`)
     throw error
@@ -276,8 +284,10 @@ async function runEvaluate(args: readonly string[], io: CliIo): Promise<number> 
   } catch (error) {
     throw new ExecutionError(`invalid arguments: ${errorMessage(error)}`)
   }
-  if (values.dataset === undefined) throw new ExecutionError("option --dataset is required for 'evaluate'")
-  if (values.trace === undefined) throw new ExecutionError("option --trace is required for 'evaluate'")
+  if (values.dataset === undefined)
+    throw new ExecutionError("option --dataset is required for 'evaluate'")
+  if (values.trace === undefined)
+    throw new ExecutionError("option --trace is required for 'evaluate'")
   const datasetPath = values.dataset
   const tracePath = values.trace
 
@@ -325,7 +335,12 @@ async function runEvaluate(args: readonly string[], io: CliIo): Promise<number> 
       const text = await readFile(baselinePath, 'utf-8')
       return parseEvaluationReport(text)
     })
-    baselineOutcome = compareAgainstBaseline(baselineReport, result, baselineTolerance, baselinePath)
+    baselineOutcome = compareAgainstBaseline(
+      baselineReport,
+      result,
+      baselineTolerance,
+      baselinePath
+    )
   }
   const thresholdResults = evaluateThresholds(thresholds, aggregateMeans(result))
   const gate = buildGateOutcome(thresholdResults, baselineOutcome)
@@ -422,9 +437,12 @@ async function runCompare(args: readonly string[], io: CliIo): Promise<number> {
   } catch (error) {
     throw new ExecutionError(`invalid arguments: ${errorMessage(error)}`)
   }
-  if (values.dataset === undefined) throw new ExecutionError("option --dataset is required for 'compare'")
-  if (values['trace-a'] === undefined) throw new ExecutionError("option --trace-a is required for 'compare'")
-  if (values['trace-b'] === undefined) throw new ExecutionError("option --trace-b is required for 'compare'")
+  if (values.dataset === undefined)
+    throw new ExecutionError("option --dataset is required for 'compare'")
+  if (values['trace-a'] === undefined)
+    throw new ExecutionError("option --trace-a is required for 'compare'")
+  if (values['trace-b'] === undefined)
+    throw new ExecutionError("option --trace-b is required for 'compare'")
   const datasetPath = values.dataset
   const traceAPath = values['trace-a']
   const traceBPath = values['trace-b']
@@ -479,7 +497,9 @@ async function runCompare(args: readonly string[], io: CliIo): Promise<number> {
 
   io.stdout(`retrieval-eval v${VERSION} — paired comparison summary`)
   io.stdout(`runs: ${report.runs.a} vs ${report.runs.b}`)
-  io.stdout(`options: ${report.options.resamples} resamples, seed ${report.options.seed}, α=${report.options.alpha}`)
+  io.stdout(
+    `options: ${report.options.resamples} resamples, seed ${report.options.seed}, α=${report.options.alpha}`
+  )
   for (const metric of report.metrics) {
     const ci =
       metric.ci === null
@@ -496,7 +516,9 @@ async function runCompare(args: readonly string[], io: CliIo): Promise<number> {
     io.stdout(`significant regressions in ${report.runs.b}: ${report.gate.regressions.join(', ')}`)
   }
   if (report.gate.improvements.length > 0) {
-    io.stdout(`significant improvements in ${report.runs.b}: ${report.gate.improvements.join(', ')}`)
+    io.stdout(
+      `significant improvements in ${report.runs.b}: ${report.gate.improvements.join(', ')}`
+    )
   }
   if (values['fail-on-regression'] && !report.gate.passed) {
     io.stdout('comparison gate: FAIL')

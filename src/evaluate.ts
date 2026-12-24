@@ -235,7 +235,6 @@ export function compareEvaluations(
   const queriesA = resultA.perQuery
   const queriesB = new Map(resultB.perQuery.map((q) => [q.queryId, q]))
   const commonQueries = queriesA.filter((q) => queriesB.has(q.queryId))
-  const commonQueryIds = new Set(commonQueries.map((q) => q.queryId))
 
   const warnings: EvaluationWarning[] = []
   const unpairedCount = resultA.perQuery.length + resultB.perQuery.length - 2 * commonQueries.length

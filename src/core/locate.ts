@@ -77,7 +77,7 @@ export function scanJsonLine(line: string): ScanResult {
   }
 
   const scanString = (): string => {
-    if (line[pos] !== '"') fail("expected a string", column())
+    if (line[pos] !== '"') fail('expected a string', column())
     pos++ // consume opening quote
     let value = ''
     while (true) {
@@ -145,7 +145,10 @@ export function scanJsonLine(line: string): ScanResult {
       }
       const code = char.charCodeAt(0)
       if (code < 0x20) {
-        fail(`unescaped control character (U+${code.toString(16).padStart(4, '0')}) in string`, column())
+        fail(
+          `unescaped control character (U+${code.toString(16).padStart(4, '0')}) in string`,
+          column()
+        )
       }
       value += char
       pos++

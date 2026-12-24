@@ -79,7 +79,10 @@ export class ValidationError extends Error {
 export class ExecutionError extends Error {
   readonly code = 'E_EXECUTION' as const
 
-  constructor(message: string, override readonly cause?: unknown) {
+  constructor(
+    message: string,
+    override readonly cause?: unknown
+  ) {
     super(message)
     this.name = 'ExecutionError'
   }

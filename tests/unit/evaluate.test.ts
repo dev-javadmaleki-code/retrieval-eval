@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { ExecutionError, ValidationError } from '../../src/core/errors.js'
-import type {
-  GoldenDataset,
-  RetrieverTrace,
-} from '../../src/core/types.js'
-import { aggregateMeans, compareEvaluations, evaluate, validateEvaluationConfig } from '../../src/evaluate.js'
+import type { EvaluationConfig, GoldenDataset, RetrieverTrace } from '../../src/core/types.js'
+import {
+  aggregateMeans,
+  compareEvaluations,
+  evaluate,
+  validateEvaluationConfig,
+} from '../../src/evaluate.js'
 import { HAND_CALCULATED_GOLDEN, HAND_CALCULATED_TRACE } from '../fixtures/hand-calculated.js'
 
 function dataset(records: GoldenDataset['records']): GoldenDataset {
@@ -27,16 +29,24 @@ const BASE_CONFIG = {
 
 describe('validateEvaluationConfig', () => {
   it('rejects invalid configurations with precise messages', () => {
-    const invalid = [
+    // typed as EvaluationConfig: each entry is shape-valid but semantically
+    // invalid, which is exactly what the validator must catch at runtime.
+    const invalid: EvaluationConfig[] = [
       { ...BASE_CONFIG, metrics: [] },
-      { ...BASE_CONFIG, metrics: [{ name: 'mrr' }, { name: 'mrr' }] },
+      { ...BASE_CONFIG, metrics: [{ name: 'mrr' }, { name: 'mrr' }] as const },
       { ...BASE_CONFIG, seed: 1.5 },
       { ...BASE_CONFIG, resamples: 1 },
       { ...BASE_CONFIG, confidenceLevel: 1 },
       { ...BASE_CONFIG, confidenceLevel: 0 },
       { ...BASE_CONFIG, minSampleCount: 0 },
-      { ...BASE_CONFIG, onMissingTrace: 'warn' },
-      { ...BASE_CONFIG, onUnknownTraceQuery: 'skip' },
+      // deliberately outside the literal unions: config can arrive from
+      // untyped boundaries (JSON/CLI), so the validator must reject these
+      // strings at runtime, not just at compile time
+      { ...BASE_CONFIG, onMissingTrace: 'warn' as unknown as EvaluationConfig['onMissingTrace'] },
+      {
+        ...BASE_CONFIG,
+        onUnknownTraceQuery: 'skip' as unknown as EvaluationConfig['onUnknownTraceQuery'],
+      },
     ]
     for (const config of invalid) {
       expect(() => validateEvaluationConfig(config), JSON.stringify(config)).toThrow(ExecutionError)
@@ -158,24 +168,32 @@ describe('evaluate: metrics, aggregation, statistics', () => {
     const differentSeed = evaluate(golden, traces, { ...BASE_CONFIG, seed: 43 })
     const ciFirst = first.aggregate[0]?.ci
     const ciDifferent = differentSeed.aggregate[0]?.ci
-    if (ciFirst === null || ciDifferent === null) throw new Error('expected CIs')
+    if (ciFirst == null || ciDifferent == null) throw new Error('expected CIs')
     // Either identical (possible but unlikely for 3 samples) or different —
     // but the deterministic guarantee is same seed ⇒ identical, already checked.
     expect(ciFirst.low).toBeLessThanOrEqual(ciFirst.high)
   })
 
   it('flags small samples and degenerate samples', () => {
-    const single = evaluate(dataset(HAND_CALCULATED_GOLDEN.slice(0, 1)), trace(HAND_CALCULATED_TRACE.slice(0, 1)), {
-      ...BASE_CONFIG,
-      minSampleCount: 2,
-    })
+    const single = evaluate(
+      dataset(HAND_CALCULATED_GOLDEN.slice(0, 1)),
+      trace(HAND_CALCULATED_TRACE.slice(0, 1)),
+      {
+        ...BASE_CONFIG,
+        minSampleCount: 2,
+      }
+    )
     expect(single.warnings.map((warning) => warning.code)).toContain('DEGENERATE_SAMPLE')
     expect(single.aggregate[0]?.ci).toBeNull()
 
-    const two = evaluate(dataset(HAND_CALCULATED_GOLDEN.slice(0, 2)), trace(HAND_CALCULATED_TRACE.slice(0, 2)), {
-      ...BASE_CONFIG,
-      minSampleCount: 3,
-    })
+    const two = evaluate(
+      dataset(HAND_CALCULATED_GOLDEN.slice(0, 2)),
+      trace(HAND_CALCULATED_TRACE.slice(0, 2)),
+      {
+        ...BASE_CONFIG,
+        minSampleCount: 3,
+      }
+    )
     const codes = two.warnings.map((warning) => warning.code)
     expect(codes).toContain('SMALL_SAMPLE')
     expect(codes).not.toContain('DEGENERATE_SAMPLE')

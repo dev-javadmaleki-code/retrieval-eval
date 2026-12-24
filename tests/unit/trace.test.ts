@@ -143,11 +143,7 @@ describe('parseRetrieverTrace: validation issues', () => {
       expect.unreachable()
     } catch (error) {
       const issues = expectIssues(error)
-      expect(issues.map((issue) => issue.code)).toEqual([
-        'MISSING_FIELD',
-        'MISSING_FIELD',
-        'TYPE',
-      ])
+      expect(issues.map((issue) => issue.code)).toEqual(['MISSING_FIELD', 'MISSING_FIELD', 'TYPE'])
       expect(issues.map((issue) => issue.line)).toEqual([1, 2, 3])
     }
   })

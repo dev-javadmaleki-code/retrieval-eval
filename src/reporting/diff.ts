@@ -22,7 +22,13 @@ export function diffReports(baseline: EvaluationReport, current: EvaluationRepor
     if (!currentKeys.has(key)) {
       removed.push(key)
       allEqual = false
-      metrics.push({ metric: key, baseline: baseline.aggregate[key]?.summary.mean ?? null, current: null, delta: null, relativeDelta: null })
+      metrics.push({
+        metric: key,
+        baseline: baseline.aggregate[key]?.summary.mean ?? null,
+        current: null,
+        delta: null,
+        relativeDelta: null,
+      })
       continue
     }
     const baselineMean = baseline.aggregate[key]?.summary.mean as number
@@ -41,9 +47,20 @@ export function diffReports(baseline: EvaluationReport, current: EvaluationRepor
     if (!baselineKeys.has(key)) {
       added.push(key)
       allEqual = false
-      metrics.push({ metric: key, baseline: null, current: current.aggregate[key]?.summary.mean ?? null, delta: null, relativeDelta: null })
+      metrics.push({
+        metric: key,
+        baseline: null,
+        current: current.aggregate[key]?.summary.mean ?? null,
+        delta: null,
+        relativeDelta: null,
+      })
     }
   }
 
-  return { metrics, added, removed, identical: allEqual && added.length === 0 && removed.length === 0 }
+  return {
+    metrics,
+    added,
+    removed,
+    identical: allEqual && added.length === 0 && removed.length === 0,
+  }
 }

@@ -75,7 +75,9 @@ export function buildComparisonReport(
   const improvements: string[] = []
   for (const metric of comparison.metrics) {
     if (!metric.significant) continue
-    if (metric.meanDiff < 0) regressions.push(metric.metric)
+    // meanDiff = mean(A) − mean(B): positive means run B is significantly
+    // worse than run A (a regression for B), negative means an improvement.
+    if (metric.meanDiff > 0) regressions.push(metric.metric)
     else improvements.push(metric.metric)
   }
   const gate: ComparisonGateOutcome = {

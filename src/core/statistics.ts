@@ -110,7 +110,10 @@ export function summarize(values: readonly number[]): SummaryStatistics {
   return {
     n,
     mean,
-    median: quantile([...values].sort((a, b) => a - b), 0.5),
+    median: quantile(
+      [...values].sort((a, b) => a - b),
+      0.5
+    ),
     min,
     max,
     stddev,
@@ -146,10 +149,7 @@ function validateBootstrapOptions(options: BootstrapOptions): void {
  * quantiles of those means (α = 1 − level). Requires n ≥ 2; callers decide
  * how to report degenerate samples.
  */
-export function bootstrapMeanCI(
-  values: readonly number[],
-  options: BootstrapOptions
-): BootstrapCI {
+export function bootstrapMeanCI(values: readonly number[], options: BootstrapOptions): BootstrapCI {
   validateBootstrapOptions(options)
   if (values.length < 2) {
     throw new ExecutionError('bootstrapMeanCI requires at least 2 values')

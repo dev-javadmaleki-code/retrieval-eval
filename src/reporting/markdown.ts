@@ -45,7 +45,9 @@ export function evaluationReportToMarkdown(report: EvaluationReport): string {
       for (const result of report.gate.thresholds) {
         const { metric, operator, value } = result.threshold
         const actual = result.actual === null ? 'not computed' : formatNumber(result.actual)
-        lines.push(`| ${cell(`${metric} ${operator} ${value}`)} | ${actual} | ${result.passed ? 'pass' : 'fail'} |`)
+        lines.push(
+          `| ${cell(`${metric} ${operator} ${value}`)} | ${actual} | ${result.passed ? 'pass' : 'fail'} |`
+        )
       }
       lines.push('')
     }
@@ -92,13 +94,17 @@ export function evaluationReportToMarkdown(report: EvaluationReport): string {
 
   lines.push('## Aggregate metrics')
   lines.push('')
-  lines.push(`Means over ${report.trace.matchedQueryCount} matched queries, ${formatPercent(report.config.confidenceLevel)} percentile bootstrap intervals (${report.config.resamples} resamples, seed ${report.config.seed}):`)
+  lines.push(
+    `Means over ${report.trace.matchedQueryCount} matched queries, ${formatPercent(report.config.confidenceLevel)} percentile bootstrap intervals (${report.config.resamples} resamples, seed ${report.config.seed}):`
+  )
   lines.push('')
   lines.push('| Metric | Mean | 95% CI | n | Min | Max |')
   lines.push('| --- | --- | --- | --- | --- | --- |')
   for (const metric of Object.values(report.aggregate)) {
     const interval =
-      metric.ci === null ? 'n/a' : `[${formatNumber(metric.ci.low)}, ${formatNumber(metric.ci.high)}]`
+      metric.ci === null
+        ? 'n/a'
+        : `[${formatNumber(metric.ci.low)}, ${formatNumber(metric.ci.high)}]`
     lines.push(
       `| \`${cell(metric.key)}\` | ${formatNumber(metric.summary.mean)} | ${interval} | ${metric.summary.n} | ${formatNumber(metric.summary.min)} | ${formatNumber(metric.summary.max)} |`
     )
@@ -127,7 +133,9 @@ export function evaluationReportToMarkdown(report: EvaluationReport): string {
     lines.push('## Warnings')
     lines.push('')
     for (const warning of report.warnings) {
-      lines.push(`- **${warning.code}**${warning.scope === null ? '' : ` (${warning.scope})`}: ${warning.message}`)
+      lines.push(
+        `- **${warning.code}**${warning.scope === null ? '' : ` (${warning.scope})`}: ${warning.message}`
+      )
     }
     lines.push('')
   }
@@ -136,15 +144,20 @@ export function evaluationReportToMarkdown(report: EvaluationReport): string {
   lines.push('')
   for (const definition of Object.values(report.metricDefinitions)) {
     const cutoff = definition.k === null ? 'full list' : `K = ${definition.k}`
-    lines.push(`- \`${definition.key}\` (${cutoff}${definition.graded ? ', graded' : ', binary'}): ${cell(definition.formula)}`)
+    lines.push(
+      `- \`${definition.key}\` (${cutoff}${definition.graded ? ', graded' : ', binary'}): ${cell(definition.formula)}`
+    )
   }
   lines.push('')
 
   lines.push('## Reproducibility')
   lines.push('')
   lines.push(`- seed: \`${report.reproducibility.seed}\`, PRNG: ${report.reproducibility.prng}`)
-  lines.push(`- resamples: ${report.reproducibility.resamples}, tool version: ${report.reproducibility.toolVersion}`)
-  if (report.execution.nodeVersion !== null) lines.push(`- Node.js: ${report.execution.nodeVersion}`)
+  lines.push(
+    `- resamples: ${report.reproducibility.resamples}, tool version: ${report.reproducibility.toolVersion}`
+  )
+  if (report.execution.nodeVersion !== null)
+    lines.push(`- Node.js: ${report.execution.nodeVersion}`)
   if (report.execution.durationMs !== null) {
     lines.push(`- evaluation wall time: ${report.execution.durationMs.toFixed(1)} ms`)
   }
@@ -166,14 +179,22 @@ export function comparisonReportToMarkdown(report: ComparisonReport): string {
   )
   lines.push('')
 
-  lines.push(report.gate.passed ? '## Gate: PASS (no significant regressions)' : '## Gate: FAIL (significant regressions found)')
+  lines.push(
+    report.gate.passed
+      ? '## Gate: PASS (no significant regressions)'
+      : '## Gate: FAIL (significant regressions found)'
+  )
   lines.push('')
   if (report.gate.regressions.length > 0) {
-    lines.push(`Significantly worse in **${report.runs.b}**: ${report.gate.regressions.map((m) => `\`${m}\``).join(', ')}`)
+    lines.push(
+      `Significantly worse in **${report.runs.b}**: ${report.gate.regressions.map((m) => `\`${m}\``).join(', ')}`
+    )
     lines.push('')
   }
   if (report.gate.improvements.length > 0) {
-    lines.push(`Significantly better in **${report.runs.b}**: ${report.gate.improvements.map((m) => `\`${m}\``).join(', ')}`)
+    lines.push(
+      `Significantly better in **${report.runs.b}**: ${report.gate.improvements.map((m) => `\`${m}\``).join(', ')}`
+    )
     lines.push('')
   }
 
@@ -186,7 +207,10 @@ export function comparisonReportToMarkdown(report: ComparisonReport): string {
   lines.push('| Metric | Pairs | Mean A | Mean B | Mean diff | CI of diff | p | Significant |')
   lines.push('| --- | --- | --- | --- | --- | --- | --- | --- |')
   for (const metric of report.metrics) {
-    const ci = metric.ci === null ? 'n/a' : `[${formatNumber(metric.ci.low)}, ${formatNumber(metric.ci.high)}]`
+    const ci =
+      metric.ci === null
+        ? 'n/a'
+        : `[${formatNumber(metric.ci.low)}, ${formatNumber(metric.ci.high)}]`
     lines.push(
       `| \`${cell(metric.metric)}\` | ${metric.nPairs} | ${formatNumber(metric.meanA)} | ${formatNumber(metric.meanB)} | ${formatNumber(metric.meanDiff)} | ${ci} | ${formatNumber(metric.pValue)} | ${metric.significant ? 'yes' : 'no'} |`
     )
@@ -197,7 +221,9 @@ export function comparisonReportToMarkdown(report: ComparisonReport): string {
     lines.push('## Warnings')
     lines.push('')
     for (const warning of report.warnings) {
-      lines.push(`- **${warning.code}**${warning.scope === null ? '' : ` (${warning.scope})`}: ${warning.message}`)
+      lines.push(
+        `- **${warning.code}**${warning.scope === null ? '' : ` (${warning.scope})`}: ${warning.message}`
+      )
     }
     lines.push('')
   }
@@ -205,8 +231,11 @@ export function comparisonReportToMarkdown(report: ComparisonReport): string {
   lines.push('## Reproducibility')
   lines.push('')
   lines.push(`- seed: \`${report.reproducibility.seed}\`, PRNG: ${report.reproducibility.prng}`)
-  lines.push(`- resamples: ${report.reproducibility.resamples}, tool version: ${report.reproducibility.toolVersion}`)
-  if (report.execution.nodeVersion !== null) lines.push(`- Node.js: ${report.execution.nodeVersion}`)
+  lines.push(
+    `- resamples: ${report.reproducibility.resamples}, tool version: ${report.reproducibility.toolVersion}`
+  )
+  if (report.execution.nodeVersion !== null)
+    lines.push(`- Node.js: ${report.execution.nodeVersion}`)
   lines.push('')
   lines.push(
     '_The p-value tests the mean per-query difference under paired resampling with an add-one correction; it is never 0. Significance does not imply a large effect — check mean_diff and the interval._'

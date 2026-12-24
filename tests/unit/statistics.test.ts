@@ -25,7 +25,7 @@ describe('seeded PRNG (mulberry32 + splitmix32)', () => {
 
     const zero = createRng(0)
     expect(zero()).toBeCloseTo(0.6789431223, 10)
-    expect(zero()).toBeCloseTo(0.1217817480, 10)
+    expect(zero()).toBeCloseTo(0.121781748, 10)
   })
 
   it('createRng(seed) equals mulberry32(splitmix32(seed))', () => {
@@ -167,7 +167,9 @@ describe('bootstrapMeanCI (percentile method)', () => {
 
   it('rejects invalid options and degenerate samples', () => {
     const rng = createRng(1)
-    expect(() => bootstrapMeanCI([1, 2], { resamples: 1, level: 0.95, rng })).toThrow(ExecutionError)
+    expect(() => bootstrapMeanCI([1, 2], { resamples: 1, level: 0.95, rng })).toThrow(
+      ExecutionError
+    )
     expect(() => bootstrapMeanCI([1, 2], { resamples: 100, level: 1, rng })).toThrow(ExecutionError)
     expect(() => bootstrapMeanCI([1, 2], { resamples: 100, level: 0, rng })).toThrow(ExecutionError)
     expect(() => bootstrapMeanCI([1], { resamples: 100, level: 0.95, rng })).toThrow(ExecutionError)
@@ -246,13 +248,28 @@ describe('pairedBootstrapComparison', () => {
   it('rejects misaligned samples and invalid options', () => {
     const rng = createRng(1)
     expect(() =>
-      pairedBootstrapComparison('mrr', [1, 2], [1], { resamples: 100, level: 0.95, alpha: 0.05, rng })
+      pairedBootstrapComparison('mrr', [1, 2], [1], {
+        resamples: 100,
+        level: 0.95,
+        alpha: 0.05,
+        rng,
+      })
     ).toThrow(ExecutionError)
     expect(() =>
-      pairedBootstrapComparison('mrr', [1, 2], [1, 2], { resamples: 10, level: 0.95, alpha: 1, rng })
+      pairedBootstrapComparison('mrr', [1, 2], [1, 2], {
+        resamples: 10,
+        level: 0.95,
+        alpha: 1,
+        rng,
+      })
     ).toThrow(ExecutionError)
     expect(() =>
-      pairedBootstrapComparison('mrr', [1, 2], [1, 2], { resamples: 10, level: 0.95, alpha: 0, rng })
+      pairedBootstrapComparison('mrr', [1, 2], [1, 2], {
+        resamples: 10,
+        level: 0.95,
+        alpha: 0,
+        rng,
+      })
     ).toThrow(ExecutionError)
   })
 

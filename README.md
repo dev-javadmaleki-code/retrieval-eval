@@ -346,7 +346,7 @@ Module layout: `src/dataset.ts` (parse/validate/serialize), `src/metrics.ts` (pu
 - **`tests/unit/cli.test.ts`** (27) — the full flag surface against temp-dir fixtures: happy path, gate pass/fail exit codes, JSON shape, `--out`, `--k`, and every usage/file error branch.
 - **`tests/integration/report.test.ts`** (10) — markdown table shape, column order, CI cell format, best-per-metric bolding, ties, `n/a` cells, degenerate evaluations.
 
-Coverage thresholds are enforced in CI (`vitest run --coverage`, see `vitest.config.ts`): 85% statements / 80% branches / 85% functions / 85% lines — current: 99.0 / 93.1 / 98.7 / 99.3.
+Coverage thresholds are enforced in CI (`vitest run --coverage`, see `vitest.config.ts`): 85% statements / 80% branches / 85% functions / 85% lines — current: 95.4 / 89.7 / 96.2 / 95.5 (291 cases).
 
 ## Roadmap
 

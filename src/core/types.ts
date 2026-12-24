@@ -91,13 +91,7 @@ export interface RetrieverTrace {
 
 /** Metric names supported by the evaluation engine. */
 export type MetricName =
-  | 'recall'
-  | 'precision'
-  | 'mrr'
-  | 'ndcg'
-  | 'map'
-  | 'context-precision'
-  | 'context-recall'
+  'recall' | 'precision' | 'mrr' | 'ndcg' | 'map' | 'context-precision' | 'context-recall'
 
 /**
  * A metric instantiation. `k` is the ranking cutoff; when omitted the metric
@@ -398,8 +392,8 @@ export interface PairedComparisonOptions {
 /** Gate outcome for a paired comparison (regression = significantly worse). */
 export interface ComparisonGateOutcome {
   readonly passed: boolean
-  /** Metrics significantly worse in run B than run A (p < alpha, meanDiff < 0). */
+  /** Metrics significantly worse in run B than run A (p < alpha, meanDiff > 0). */
   readonly regressions: readonly string[]
-  /** Metrics significantly better in run B than run A (p < alpha, meanDiff > 0). */
+  /** Metrics significantly better in run B than run A (p < alpha, meanDiff < 0). */
   readonly improvements: readonly string[]
 }
