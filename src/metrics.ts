@@ -15,6 +15,10 @@
  * - A query with no relevant documents (`grade > 0`) scores 0 for recall,
  *   MRR, average precision and NDCG — an empty denominator is a missing
  *   judgment, not a perfect score.
+ * - A docId that appears more than once in a ranking counts once, at its
+ *   first occurrence — a duplicated run entry can never inflate recall,
+ *   precision, average precision or NDCG (MRR and hit rate are insensitive
+ *   to repeats by construction).
  *
  * @module metrics
  */
@@ -40,7 +44,7 @@ function relevantDocIds(relevant: RelevantDoc[]): Set<string> {
  * top `k` positions.
  *
  * `recall = |relevant ∩ top-k| / |relevant|`; 0 when the query has no
- * relevant documents.
+ * relevant documents. Repeated docIds count once, at their first rank.
  *
  * @example
  * ```ts
@@ -54,8 +58,12 @@ export function recallAtK(ranked: string[], relevant: RelevantDoc[], k: number):
   const rel = relevantDocIds(relevant)
   if (rel.size === 0) return 0
   let hits = 0
+  const counted = new Set<string>()
   for (let i = 0; i < Math.min(cutoff, ranked.length); i++) {
-    if (rel.has(ranked[i] ?? '')) hits++
+    const docId = ranked[i] ?? ''
+    if (counted.has(docId)) continue // repeats count once, at first occurrence
+    counted.add(docId)
+    if (rel.has(docId)) hits++
   }
   return hits / rel.size
 }
@@ -78,8 +86,12 @@ export function precisionAtK(ranked: string[], relevant: RelevantDoc[], k: numbe
   if (cutoff === 0) return 0
   const rel = relevantDocIds(relevant)
   let hits = 0
+  const counted = new Set<string>()
   for (let i = 0; i < Math.min(cutoff, ranked.length); i++) {
-    if (rel.has(ranked[i] ?? '')) hits++
+    const docId = ranked[i] ?? ''
+    if (counted.has(docId)) continue // repeats count once, at first occurrence
+    counted.add(docId)
+    if (rel.has(docId)) hits++
   }
   return hits / cutoff
 }
@@ -139,8 +151,12 @@ export function averagePrecision(ranked: string[], relevant: RelevantDoc[]): num
   if (total === 0) return 0
   let hits = 0
   let sum = 0
+  const counted = new Set<string>()
   for (let i = 0; i < ranked.length; i++) {
-    if (rel.has(ranked[i] ?? '')) {
+    const docId = ranked[i] ?? ''
+    if (counted.has(docId)) continue // repeats count once, at first occurrence
+    counted.add(docId)
+    if (rel.has(docId)) {
       hits++
       sum += hits / (i + 1)
     }
@@ -192,8 +208,12 @@ export function ndcgAtK(ranked: string[], relevant: RelevantDoc[], k: number): n
   for (const doc of relevant) grades.set(doc.docId, doc.grade)
 
   let dcg = 0
+  const counted = new Set<string>()
   for (let i = 0; i < Math.min(cutoff, ranked.length); i++) {
-    const grade = grades.get(ranked[i] ?? '')
+    const docId = ranked[i] ?? ''
+    if (counted.has(docId)) continue // repeats count once, at first rank
+    counted.add(docId)
+    const grade = grades.get(docId)
     if (grade !== undefined) dcg += grade / Math.log2(i + 2)
   }
 

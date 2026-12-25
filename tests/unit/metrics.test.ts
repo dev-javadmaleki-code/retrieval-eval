@@ -49,6 +49,29 @@ describe('recallAtK (partial hits)', () => {
   })
 })
 
+describe('duplicate docIds in a ranking', () => {
+  // Found by the property suite: a run listing the same document twice used
+  // to count it twice and pushed recall/AP/NDCG above 1.
+  const relevant = [rel('d2')]
+
+  it('counts a repeated doc once, at its first rank, in every metric', () => {
+    expect(recallAtK(['d2', 'd2'], relevant, 2)).toBe(1) // used to be 2
+    expect(precisionAtK(['d2', 'd2'], relevant, 2)).toBe(0.5) // used to be 1
+    expect(averagePrecision(['d2', 'd2'], relevant)).toBe(1) // used to be 2
+    expect(ndcgAtK(['d2', 'd2'], relevant, 2)).toBeCloseTo(1, 12) // used to be > 1
+    // a repeat inside the window does not promote later docs into it
+    expect(recallAtK(['d2', 'd2', 'd3'], [rel('d2'), rel('d3')], 2)).toBe(0.5)
+  })
+
+  it('keeps every metricsForCase value within [0, 1]', () => {
+    const metrics = metricsForCase(['d2', 'd2'], relevant, [1, 2, 10])
+    for (const value of Object.values(metrics)) {
+      expect(value).toBeGreaterThanOrEqual(0)
+      expect(value).toBeLessThanOrEqual(1)
+    }
+  })
+})
+
 describe('precisionAtK', () => {
   const relevant = [rel('d1'), rel('d2'), rel('d3'), rel('d4')]
   const ranked = ['x', 'd1', 'y', 'd3']

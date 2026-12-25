@@ -51,6 +51,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   differences as regressions, and the `ComparisonGateOutcome` doc comments
   state the corrected semantics.
 - Removed dead `commonQueryIds` computation in `compareEvaluations`.
+- Rankings that repeat a docId no longer inflate metrics: recall@k,
+  precision@k, average precision and NDCG@k now count each document once,
+  at its first occurrence (found by the property suite — `recall@2` of
+  `["d2", "d2"]` against a single relevant doc returned 2). MRR and hit rate
+  are insensitive to repeats by construction.
 
 ### Added
 
