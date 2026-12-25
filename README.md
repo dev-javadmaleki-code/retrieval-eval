@@ -12,7 +12,7 @@
 - **CI-native** — exit code 0 (pass) / 1 (gate failure) / 2 (usage error) plus a `QualityGate` class for programmatic gating.
 - **Honest statistics** — percentile bootstrap confidence intervals and a paired sign-test-style comparison, with no normality assumptions.
 
-> Part of the [ai-engineering-portfolio](https://github.com/dev-javadmaleki-code/ai-engineering-portfolio) collection.
+> Part of the [llm-infra-stack](https://github.com/dev-javadmaleki-code/llm-infra-stack) collection.
 
 ## Table of contents
 
