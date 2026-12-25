@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Contract tests (6 cases) for the public API surface: exports, graded
+  metric examples from the docstrings, parseDataset/parseRun validation and
+  round-trips, evaluate aggregate contract, QualityGate failure reporting,
+  mulberry32 determinism.
+- Runnable offline examples/ (quick-start: golden dataset → evaluate →
+  QualityGate → markdown report with bootstrap CIs).
+
+### Added
+
 - Optional LangChain.js adapter (`retrieval-eval/langchain` subpath export):
   `evaluateRetriever` runs any BaseRetriever over a judged golden dataset —
   queries to `retriever.invoke()`, documents reduced to ids
